@@ -215,12 +215,12 @@ function renderLookup(item) {
     : accepted ? "La administración aceptó coordinar esta solicitud. Aún falta registrar proveedor, fecha y lugar para confirmar la atención."
     : item.status === "unavailable" ? "La administración registró que no hay disponibilidad para atenderla por ahora. Si es una emergencia, llama al 9-1-1."
     : "Tu solicitud sigue registrada. Aún no hay un proveedor, fecha y lugar confirmados; consulta de nuevo más adelante.";
-  result.innerHTML = `<div class="lookup-ticket"><div class="ticket-top"><span class="ticket-status ${scheduled || accepted ? "ticket-confirmed" : ""}"><i></i>${statusLabel(item.status)}</span><span class="demo-chip">${stagingMode ? "STAGING" : "DEMO LOCAL"}</span></div><h4>${escapeHtml(item.service?.[0] || item.category || "Brigada")} · ${escapeHtml(item.service?.[1] || "Solicitud")}</h4><p>Ubicación: <b>${escapeHtml(locationText(item))}</b><br>${explanation}</p><small>Código ${escapeHtml(item.code)} · registrada ${item.createdAt ? new Date(item.createdAt).toLocaleDateString("es-EC") : ""}</small></div>`;
+  result.innerHTML = `<div class="lookup-ticket"><div class="ticket-top"><span class="ticket-status ${scheduled || accepted ? "ticket-confirmed" : ""}"><i></i>${statusLabel(item.status)}</span></div><h4>${escapeHtml(item.service?.[0] || item.category || "Brigada")} · ${escapeHtml(item.service?.[1] || "Solicitud")}</h4><p>Ubicación: <b>${escapeHtml(locationText(item))}</b><br>${explanation}</p><small>Código ${escapeHtml(item.code)} · registrada ${item.createdAt ? new Date(item.createdAt).toLocaleDateString("es-EC") : ""}</small></div>`;
 }
 function renderPending() {
   const list = document.querySelector("#pendingRequests");
   const pending = requests.filter(item => ["received", "review", "accepted"].includes(item.status));
-  if (!pending.length) { list.innerHTML = '<div class="no-pending">No hay solicitudes aceptadas o pendientes para programar en esta demo.</div>'; return; }
+  if (!pending.length) { list.innerHTML = '<div class="no-pending">No hay solicitudes aceptadas o pendientes para programar.</div>'; return; }
   const rows = pending.map(item => {
     const code = escapeHtml(item.code);
     const category = escapeHtml(item.service?.[0] || "Brigada");
@@ -246,7 +246,7 @@ function renderAdmin() {
   document.querySelector("#adminAccepted").textContent = accepted.length;
   document.querySelector("#adminQueueCount").textContent = `${requests.length} ${requests.length === 1 ? "caso" : "casos"}`;
   if (!requests.length) {
-    queue.innerHTML = `<div class="admin-empty"><span>✓</span><b>Aún no hay solicitudes</b><p>${stagingMode ? "Cuando un ciudadano envíe un caso a este espacio de staging, aparecerá aquí para su revisión." : "Cuando una persona registre un caso en este navegador, aparecerá aquí para su revisión."}</p></div>`;
+    queue.innerHTML = `<div class="admin-empty"><span>✓</span><b>Aún no hay solicitudes</b><p>${stagingMode ? "Cuando un ciudadano envíe un caso, aparecerá aquí para su revisión." : "Cuando una persona registre un caso en este navegador, aparecerá aquí para su revisión."}</p></div>`;
     return;
   }
   queue.innerHTML = requests.map(item => {
@@ -270,7 +270,7 @@ function renderAdmin() {
     try {
       if (stagingMode) { await respondToRequest(item.id, { status }); await syncBackendSession(); }
       else { item.status = status; item.adminRespondedAt = new Date().toISOString(); saveRequests(); renderAdmin(); renderHome(); renderHistory(); }
-      showToast(stagingMode ? "Respuesta guardada en el entorno de pruebas." : status === "accepted" ? "Solicitud aceptada en esta demo." : "Solicitud marcada como no disponible en esta demo.");
+      showToast(stagingMode ? "Respuesta guardada." : status === "accepted" ? "Solicitud aceptada en este navegador." : "Solicitud marcada como no disponible en este navegador.");
     } catch (error) { showToast(error.message || "No se pudo actualizar la solicitud."); }
   }));
   queue.querySelectorAll(".admin-schedule").forEach(button => button.addEventListener("click", () => {
@@ -412,14 +412,14 @@ document.querySelector("#scheduleForm").addEventListener("submit", async event =
   try {
     if (stagingMode) { await respondToRequest(item.id, { status: "scheduled", providerName, scheduledFor: date.toISOString(), attentionPlace }); await syncBackendSession(); }
     else { item.provider = providerName; item.date = date.toISOString(); item.dateLabel = date.toLocaleString("es-EC", { dateStyle: "medium", timeStyle: "short" }); item.place = attentionPlace; item.status = "scheduled"; item.confirmedAt = new Date().toISOString(); item.demo = true; saveRequests(); renderHome(); renderPending(); renderAdmin(); renderHistory(); }
-    document.querySelector("#scheduleForm").reset(); document.querySelector("#scheduleForm").hidden = true; showToast(stagingMode ? "Respuesta registrada en el entorno de pruebas." : "Respuesta registrada en la demo local; no se notificó a un proveedor real.");
+    document.querySelector("#scheduleForm").reset(); document.querySelector("#scheduleForm").hidden = true; showToast(stagingMode ? "Respuesta registrada." : "Respuesta guardada en este navegador; no se notificó a un proveedor.");
   } catch (error) { showToast(error.message || "No se pudo registrar la confirmación."); }
 });
 document.querySelector("#resetDemo")?.addEventListener("click", () => { if (!confirm("¿Borrar las solicitudes guardadas en este navegador?")) return; requests = []; saveRequests(); renderHome(); renderPending(); document.querySelector("#lookupResult").innerHTML = ""; showToast("Solicitudes de demostración eliminadas."); });
 document.querySelector("#shareButton").addEventListener("click", async () => { const text = "CercaActiva: solicita apoyo comunitario y sigue la respuesta de las brigadas."; try { if (navigator.share) await navigator.share({ title: "CercaActiva", text, url: location.href }); else if (navigator.clipboard) { await navigator.clipboard.writeText(text); showToast("Enlace copiado para compartir."); } } catch (_) {} });
 document.querySelectorAll(".plan-interest").forEach(button => button.addEventListener("click", () => {
   try { localStorage.setItem("cercaactiva-plan-interest-v1", JSON.stringify({ plan: button.dataset.plan, selectedAt: new Date().toISOString() })); } catch (_) {}
-  showToast(`Plan ${button.dataset.plan}: interés guardado en esta demo. Aún no se procesa ningún pago.`);
+  showToast(`Plan ${button.dataset.plan}: selección guardada en este navegador. Aún no se procesa ningún pago.`);
 }));
 document.querySelector("#locateMe").addEventListener("click", startRequestLocationWatch);
 document.querySelector("#overviewLocateMe").addEventListener("click", startOverviewLocationWatch);
@@ -430,12 +430,13 @@ renderHome();
 initOverviewMap();
 setRole(currentRole, false);
 if (stagingMode) {
-  document.querySelector(".prototype-note").textContent = "Entorno de pruebas controlado. Usa cuentas autorizadas y datos ficticios mientras validamos el flujo.";
-  document.querySelector(".admin-notice p").innerHTML = "<b>Entorno de staging.</b> Los casos se guardan en la base de pruebas y solo los perfiles autorizados pueden consultarlos.";
-  document.querySelector(".admin-heading .eyebrow").textContent = "ESPACIO DE ADMINISTRACIÓN · STAGING";
-  document.querySelector(".coordinator-notice").textContent = "Staging: las respuestas quedan en la base de pruebas; aún no se notifica a una brigada o familia real.";
+  document.querySelector(".prototype-note").style.display = "none";
+  document.querySelector(".admin-notice").style.display = "none";
+  document.querySelector(".history-notice").style.display = "none";
+  document.querySelector(".admin-heading .eyebrow").textContent = "ESPACIO DE ADMINISTRACIÓN";
+  document.querySelector(".coordinator-notice").textContent = "Las respuestas registradas no envían notificaciones automáticas a brigadas ni familias.";
   document.querySelector("#scheduleForm h3").textContent = "Registrar confirmación del proveedor";
-  document.querySelector("#scheduleForm > p").textContent = "Al guardar, el historial de staging registrará proveedor, fecha y lugar.";
+  document.querySelector("#scheduleForm > p").textContent = "Al guardar, el historial registrará proveedor, fecha y lugar.";
   document.querySelector("#scheduleForm > .button").textContent = "Guardar confirmación";
   document.querySelectorAll(".help-items details")[1].querySelector("p").textContent = "Con tu sesión, abre Historial completo para revisar tus casos. El administrador autorizado ve la bandeja de su entidad.";
   if (!supabaseConfigured || !import.meta.env.VITE_API_BASE_URL) showToast("Staging sin configurar: completa las variables de Supabase y la URL de API.");
