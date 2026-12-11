@@ -353,13 +353,25 @@ document.querySelector("#signInForm").addEventListener("submit", async event => 
 });
 document.querySelector("#registerForm").addEventListener("submit", async event => {
   event.preventDefault();
-  const form = new FormData(event.currentTarget);
+  const element = event.currentTarget;
+  const button = element.querySelector("button");
+  if (button.disabled) return;
+  const form = new FormData(element);
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = "Creando cuenta...";
   try {
     const result = await registerCitizen({ displayName: form.get("displayName"), email: form.get("email"), password: form.get("password") });
-    event.currentTarget.reset();
+    element.reset();
     if (result.session) { authDialog.close(); await syncBackendSession(); showToast("Cuenta ciudadana creada."); }
     else { setAuthMode("login"); showToast("Cuenta creada. Confirma tu correo para iniciar sesión."); }
-  } catch (error) { showToast(error.message || "No se pudo crear la cuenta."); }
+  } catch (error) {
+    if (error.status === 429) showToast("Demasiados intentos o correos enviados. Espera unos minutos y vuelve a intentarlo; si ya te registraste, revisa tu correo.");
+    else showToast(error.message || "No se pudo crear la cuenta.");
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
 });
 document.addEventListener("click", event => { if (!document.querySelector("#roleSwitcher").contains(event.target)) closeRoleMenu(); });
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeRoleMenu(); });
