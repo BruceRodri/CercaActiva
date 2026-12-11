@@ -1,0 +1,15 @@
+{
+  "name": "cercaactiva",
+  "main": "backend/api/src/worker.ts",
+  "compatibility_date": "2026-06-01",
+  "vars": {
+    "SUPABASE_URL": "https://gorkrdcfdgibusggvfau.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_Byiwg8zKCEVXTB8rMpxYMg_JcXy7gHc"
+  },
+  "assets": {
+    "directory": "./frontend/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/health"]
+  }
+}
