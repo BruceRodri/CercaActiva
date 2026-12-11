@@ -76,7 +76,6 @@
 
       <section class="admin-dashboard wrap" id="bandeja-admin" data-view-panel="admin" hidden>
         <div class="admin-heading"><div><div class="eyebrow eyebrow-muted">ESPACIO DE ADMINISTRACIÓN</div><h1>Bandeja de solicitudes</h1><p>Revisa lo que reporta la comunidad y registra una respuesta.</p></div><button class="button button-outline" id="openCoordinator">Coordinar citas <span>↗</span></button></div>
-        <div class="admin-notice"><span>i</span><p><b>Administrador local.</b> Aquí solo aparecen solicitudes guardadas en este navegador. El cambio de perfil no verifica identidad ni conecta con una institución.</p></div>
         <div class="admin-stats"><article><span>Total de solicitudes</span><b id="adminTotal">0</b></article><article><span>Esperan revisión</span><b id="adminPending">0</b></article><article><span>Aceptadas</span><b id="adminAccepted">0</b></article></div>
         <div class="admin-queue-heading"><div><span class="eyebrow eyebrow-muted">CASOS RECIBIDOS</span><h2>Solicitudes de la comunidad</h2></div><span id="adminQueueCount" class="queue-count">0 casos</span></div>
         <div id="adminQueue" class="admin-queue" aria-live="polite"></div>
@@ -84,7 +83,6 @@
 
       <section class="history-section wrap" id="historial" data-view-panel="historial" hidden>
         <div class="history-heading"><div><div class="eyebrow eyebrow-muted">REGISTRO DE ACTIVIDAD · VISIBLE PARA AMBOS PERFILES</div><h1>Historial de solicitudes</h1><p>Consulta cada código, ubicación, cambio de estado y respuesta registrada.</p></div><span class="history-total"><b id="historyCount">0</b><small>registros</small></span></div>
-        <div class="history-notice"><span>i</span><p>En este navegador, ciudadano y administrador comparten el historial guardado localmente.</p></div>
         <div class="history-tools"><label class="history-search">⌕<input id="historySearch" type="search" placeholder="Buscar código, tema o ubicación" aria-label="Buscar en el historial" /></label><label class="history-filter">Estado<select id="historyStatus"><option value="all">Todos los estados</option><option value="received">Recibida</option><option value="accepted">Aceptada</option><option value="unavailable">Sin disponibilidad</option><option value="scheduled">Cita confirmada</option></select></label></div>
         <div id="historyList" class="history-list" aria-live="polite"></div>
       </section>

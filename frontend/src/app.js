@@ -438,8 +438,6 @@ initOverviewMap();
 setRole(currentRole, false);
 if (stagingMode) {
   document.querySelector(".prototype-note").style.display = "none";
-  document.querySelector(".admin-notice").style.display = "none";
-  document.querySelector(".history-notice").style.display = "none";
   document.querySelector(".admin-heading .eyebrow").textContent = "ESPACIO DE ADMINISTRACIÓN";
   document.querySelector(".coordinator-notice").textContent = "Las respuestas registradas no envían notificaciones automáticas a brigadas ni familias.";
   document.querySelector("#scheduleForm h3").textContent = "Registrar confirmación del proveedor";
