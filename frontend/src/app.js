@@ -325,6 +325,10 @@ function setAuthMode(mode) {
   document.querySelector("#signInForm").hidden = register;
   document.querySelector("#registerForm").hidden = !register;
   document.querySelector("#authDialogTitle").textContent = register ? "Crea tu cuenta ciudadana" : "Ingresa a tu cuenta";
+  document.querySelector(".auth-dialog-copy").textContent = "Tu cuenta protege tus solicitudes y su ubicación.";
+  const feedback = document.querySelector("#authFeedback");
+  feedback.hidden = true;
+  feedback.textContent = "";
   document.querySelectorAll("[data-auth-mode]").forEach(button => button.classList.toggle("is-active", button.dataset.authMode === mode));
 }
 
@@ -368,13 +372,20 @@ document.querySelector("#registerForm").addEventListener("submit", async event =
     if (result.session) { authDialog.close(); await syncBackendSession(); showToast("Cuenta ciudadana creada."); }
     else {
       const email = form.get("email");
+      const feedback = document.querySelector("#authFeedback");
+      feedback.textContent = `Cuenta creada. Supabase debe enviar un correo de confirmación a ${email}. Revisa también Spam o Correo no deseado; luego vuelve aquí para iniciar sesión.`;
+      feedback.hidden = false;
+      element.hidden = true;
+      document.querySelector("#authDialogTitle").textContent = "Revisa tu correo";
+      document.querySelector(".auth-dialog-copy").textContent = "Cuando confirmes tu dirección, podrás iniciar sesión con tu correo y contraseña.";
+      document.querySelectorAll("[data-auth-mode]").forEach(button => button.classList.toggle("is-active", button.dataset.authMode === "login"));
       document.querySelector('#signInForm [name="email"]').value = email;
-      setAuthMode("login");
-      showToast(`Enviamos un mensaje de confirmación a ${email}. Revisa tu correo para activar la cuenta.`);
+      document.querySelector("#signInForm").hidden = false;
     }
   } catch (error) {
-    if (error.status === 429) showToast("Demasiados intentos o correos enviados. Espera unos minutos y vuelve a intentarlo; si ya te registraste, revisa tu correo.");
-    else showToast(error.message || "No se pudo crear la cuenta.");
+    const feedback = document.querySelector("#authFeedback");
+    feedback.textContent = error.status === 429 ? "Se alcanzó el límite de intentos de correo. Espera un momento antes de volver a intentarlo." : (error.message || "No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo.");
+    feedback.hidden = false;
   } finally {
     button.disabled = false;
     button.textContent = originalLabel;
