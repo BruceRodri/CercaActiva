@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#214d4a" />
+    <meta name="description" content="Solicita apoyo comunitario y sigue la respuesta de las brigadas de CercaActiva." />
+    <title>CercaActiva — Tu comunidad organiza la respuesta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="CercaActiva, inicio">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27s-9-5.8-9-13a5.4 5.4 0 0 1 9-4 5.4 5.4 0 0 1 9 4c0 7.2-9 13-9 13Z"/><path d="M16 11v9M11.5 15.5h9"/></svg></span>
+        <span>Cerca<span class="brand-light">Activa</span></span>
+      </a>
+      <nav class="topnav" aria-label="Navegación principal">
+        <a class="nav-active" href="#mi-comunidad" data-view="inicio">Inicio</a>
+        <a href="#solicitar" data-view="solicitar" data-role="citizen">Solicitar apoyo</a>
+        <a href="#seguimiento" data-view="solicitudes" data-role="citizen">Mis solicitudes</a>
+        <a href="#bandeja-admin" data-view="admin" data-role="admin" hidden>Bandeja de solicitudes</a>
+        <a href="#historial" data-view="historial">Historial completo</a>
+        <a href="#mision-vision" data-view="mision">Misión y visión</a>
+        <a href="#planes" data-view="planes">Planes</a>
+        <a href="#ayuda" data-view="ayuda">Ayuda</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      <div class="role-switcher" id="roleSwitcher">
+        <button class="profile-button" id="profileButton" aria-label="Cambiar rol" aria-expanded="false" aria-controls="roleMenu"><span class="profile-avatar" id="profileAvatar">C</span><span class="profile-name" id="profileName">Ciudadano</span><span class="chevron">⌄</span></button>
+        <div class="role-menu" id="roleMenu" hidden>
+          <div class="role-menu-title" id="roleMenuTitle">Cambiar perfil de demostración</div>
+          <button type="button" id="citizenRole" class="role-choice"><span class="role-choice-icon">C</span><span><b>Ciudadano</b><small>Solicita y consulta apoyos</small></span><i>✓</i></button>
+          <button type="button" id="adminRole" class="role-choice admin-avatar-choice"><span class="role-choice-icon admin-avatar">A</span><span><b>Administrador</b><small>Revisa y responde solicitudes</small></span><i>✓</i></button>
+          <div id="authMenuInfo" class="auth-menu-info" hidden><small id="authUserInfo">Sesión no iniciada</small><button type="button" id="authAction" class="button button-outline">Iniciar sesión</button></div>
+          <p id="roleMenuNote">Modo demo: los perfiles comparten las solicitudes guardadas en este navegador.</p>
+        </div>
+      </div>
+    </header>
+
+    <main id="inicio">
+      <section class="home-screen wrap" data-view-panel="inicio" id="mi-comunidad">
+        <div class="home-hero grid gap-8 lg:grid-cols-[1.04fr_.96fr] lg:items-center">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="live-dot"></span> UNA RED QUE EMPIEZA EN TU BARRIO</div>
+            <h1>Que ninguna necesidad <em>se quede sin rumbo.</em></h1>
+            <p>CercaActiva conecta a las personas con brigadas comunitarias y convierte cada solicitud en un punto ubicado, un código de seguimiento y un estado claro.</p>
+            <div class="hero-actions"><button class="button button-lime" id="quickRequest" data-role="citizen">Pedir apoyo <span>→</span></button><button class="button button-outline" id="heroTrack" data-role="citizen">Ya tengo un código</button></div>
+            <div class="hero-proof"><span>⌖ Ubicación en el mapa</span><span>◉ Seguimiento con código</span><span>↗ Respuesta transparente</span></div>
+          </div>
+          <article class="territory-card">
+            <div class="territory-heading"><div><span class="eyebrow eyebrow-muted">EL TERRITORIO, PRIMERO</span><h2>Santo Domingo de los Tsáchilas</h2><p>Ecuador · mapa comunitario</p></div><span class="territory-signal"><i></i> Explora la zona</span></div>
+            <div class="overview-map-wrap"><div id="overviewMap" class="overview-map" role="application" aria-label="Mapa de Santo Domingo de los Tsáchilas"></div><div class="map-label">SANTO DOMINGO · ECUADOR</div><button id="overviewLocateMe" class="locate-button overview-locate" type="button" aria-pressed="false">⌖ Mi ubicación</button></div>
+            <div class="territory-foot"><span id="overviewLocationStatus">Elige un punto en el mapa para ubicar tu comunidad.</span><span>OpenStreetMap</span></div>
+          </article>
+        </div>
+
+        <section class="value-section" aria-labelledby="valueTitle">
+          <div class="value-heading"><div><div class="eyebrow eyebrow-muted">¿QUÉ NOS HACE DIFERENTES?</div><h2 id="valueTitle">Del reporte perdido a una ruta visible.</h2></div><p>No prometemos una atención automática. Hacemos visible qué se pidió, dónde y cuál es el siguiente paso.</p></div>
+          <div class="value-grid grid gap-3 md:grid-cols-3">
+            <article class="value-card"><span class="value-number">01</span><div class="value-icon">⌖</div><h3>Ubicación precisa, desde cualquier punto</h3><p>Marca el lugar exacto en el mapa o comparte tu ubicación actual. No necesitas elegir un barrio de una lista.</p></article>
+            <article class="value-card"><span class="value-number">02</span><div class="value-icon value-icon-lime">#</div><h3>Cada solicitud tiene identidad</h3><p>Recibe un código único para volver a consultar tu caso y saber si sigue recibido o tiene una respuesta registrada.</p></article>
+            <article class="value-card"><span class="value-number">03</span><div class="value-icon value-icon-lilac">↗</div><h3>Transparencia antes que promesas</h3><p>Una solicitud no se presenta como cita. Solo aparece confirmada cuando alguien registra proveedor, fecha y lugar.</p></article>
+          </div>
+        </section>
+
+        <div class="home-bottom grid gap-4 lg:grid-cols-[.78fr_1.22fr]">
+          <article class="how-card"><div class="eyebrow">SENCILLO PARA CUALQUIER PERSONA</div><h2>En tres pasos,<br /><em>tu necesidad queda ubicada.</em></h2><ol><li><b>Elige una brigada</b><span>Emergencia, social y salud, o seguridad barrial.</span></li><li><b>Marca el punto</b><span>En el mapa o usando “Mi ubicación”.</span></li><li><b>Guarda tu código</b><span>Úsalo para revisar qué ocurre con tu solicitud.</span></li></ol><button class="button button-lime" id="homeRequest" data-role="citizen">Comenzar solicitud <span>→</span></button></article>
+          <article class="recent-card card"><div class="map-header"><div><span class="eyebrow eyebrow-muted">TU ACTIVIDAD</span><h3>Solicitudes recientes</h3><p class="recent-subtitle">Tus casos y sus próximos pasos, en un solo lugar.</p></div><button id="shareButton" class="share-button" aria-label="Compartir CercaActiva" title="Compartir CercaActiva">↗</button></div><div id="recentList" class="recent-list"></div><div class="home-counter"><span class="counter-dot"></span><span><b id="requestCount">0</b> solicitudes registradas en este navegador</span></div></article>
+        </div>
+        <p class="prototype-note">Prototipo de demostración: tus solicitudes se guardan solo en este navegador. Aún no se envían a una institución o brigada real.</p>
+      </section>
+      <section class="request-home wrap" data-view-panel="solicitar" hidden><div class="page-title"><div class="eyebrow eyebrow-muted">NUEVA SOLICITUD</div><h1>¿Qué tipo de brigada necesitas?</h1><p>Elige una opción para ver sus temas y marcar el lugar en el mapa.</p></div><div class="brigade-home-grid"><button data-open-brigade="emergency"><i class="emergency-icon">!</i><b>Brigada de emergencia</b><span>Apoyo comunitario, prevención y recuperación</span><em>Elegir tema →</em></button><button data-open-brigade="social-health"><i class="health-icon">✚</i><b>Brigada social y de salud</b><span>Atención básica y acompañamiento a familias</span><em>Elegir tema →</em></button><button data-open-brigade="neighborhood-security"><i class="safety-icon">⌂</i><b>Seguridad ciudadana barrial</b><span>Prevención y coordinación vecinal</span><em>Elegir tema →</em></button></div><p class="emergency-inline">Si hay peligro inmediato, llama al <a href="tel:911">9-1-1</a>. CercaActiva no despacha emergencias.</p></section>
+
+      <section class="admin-dashboard wrap" id="bandeja-admin" data-view-panel="admin" hidden>
+        <div class="admin-heading"><div><div class="eyebrow eyebrow-muted">ESPACIO DE ADMINISTRACIÓN · DEMO</div><h1>Bandeja de solicitudes</h1><p>Revisa lo que reporta la comunidad y registra una respuesta.</p></div><button class="button button-outline" id="openCoordinator">Coordinar citas <span>↗</span></button></div>
+        <div class="admin-notice"><span>i</span><p><b>Administrador de demostración.</b> Aquí solo aparecen solicitudes guardadas en este navegador. El cambio de perfil no verifica identidad ni conecta con una institución.</p></div>
+        <div class="admin-stats"><article><span>Total de solicitudes</span><b id="adminTotal">0</b></article><article><span>Esperan revisión</span><b id="adminPending">0</b></article><article><span>Aceptadas</span><b id="adminAccepted">0</b></article></div>
+        <div class="admin-queue-heading"><div><span class="eyebrow eyebrow-muted">CASOS RECIBIDOS</span><h2>Solicitudes de la comunidad</h2></div><span id="adminQueueCount" class="queue-count">0 casos</span></div>
+        <div id="adminQueue" class="admin-queue" aria-live="polite"></div>
+      </section>
+
+      <section class="history-section wrap" id="historial" data-view-panel="historial" hidden>
+        <div class="history-heading"><div><div class="eyebrow eyebrow-muted">REGISTRO DE ACTIVIDAD · VISIBLE PARA AMBOS PERFILES</div><h1>Historial de solicitudes</h1><p>Consulta cada código, ubicación, cambio de estado y respuesta registrada.</p></div><span class="history-total"><b id="historyCount">0</b><small>registros</small></span></div>
+        <div class="history-notice"><span>i</span><p>En esta demo, ciudadano y administrador comparten el historial guardado en este navegador. En el sistema real, cada ciudadano solo vería sus solicitudes y el personal autorizado los casos de su organización.</p></div>
+        <div class="history-tools"><label class="history-search">⌕<input id="historySearch" type="search" placeholder="Buscar código, tema o ubicación" aria-label="Buscar en el historial" /></label><label class="history-filter">Estado<select id="historyStatus"><option value="all">Todos los estados</option><option value="received">Recibida</option><option value="accepted">Aceptada</option><option value="unavailable">Sin disponibilidad</option><option value="scheduled">Cita confirmada</option></select></label></div>
+        <div id="historyList" class="history-list" aria-live="polite"></div>
+      </section>
+
+      <section class="mission-section wrap" id="mision-vision" data-view-panel="mision" hidden><div class="mission-head"><div class="eyebrow eyebrow-muted">QUIÉNES SOMOS</div><h2>Una comunidad que<br /><em>se cuida y se organiza.</em></h2></div><div class="mission-cards"><article><span class="mission-icon">◎</span><div class="eyebrow eyebrow-muted">MISIÓN</div><p>Conectar a las comunidades con brigadas de respuesta, apoyo social, salud y prevención barrial; dar claridad sobre quién recibió cada solicitud y qué respuesta existe.</p></article><article><span class="mission-icon vision-icon">↗</span><div class="eyebrow eyebrow-muted">VISIÓN</div><p>Ser una red comunitaria confiable donde cada sector pueda pedir apoyo, conocer el estado de su solicitud y coordinarse con proveedores e instituciones participantes.</p></article></div></section>
+
+      <section class="tracking-section wrap" id="seguimiento" data-view-panel="solicitudes" hidden>
+        <div class="tracking-heading"><div><div class="eyebrow eyebrow-muted">SIN FALSAS PROMESAS</div><h2>Consulta tu solicitud.</h2><p>Tu código te muestra el estado y quién debe dar el siguiente paso.</p></div></div>
+        <div class="tracking-grid"><article class="lookup-card card"><div class="lookup-icon">⌕</div><h3>Busca por tu código</h3><p>Lo recibiste al registrar tu solicitud.</p><form id="lookupForm" class="lookup-form"><input id="lookupCode" class="field-input" placeholder="Ej. SC-1234" maxlength="7" aria-label="Código de solicitud"/><button class="button button-dark">Consultar</button></form><div id="lookupResult" class="lookup-result" aria-live="polite"></div></article><article class="promise-card"><div class="promise-icon">✓</div><div class="eyebrow">¿CUÁNDO ESTÁ CONFIRMADA?</div><h3>Solo cuando hay proveedor, fecha y lugar.</h3><p>Una solicitud recibida no es una cita. El sistema debe mostrar quién aceptó atender y qué falta cuando aún no hay disponibilidad.</p><div class="promise-flow"><span>Solicitud</span><i>→</i><span>Proveedor acepta</span><i>→</i><b>Cita confirmada</b></div></article></div>
+      </section>
+
+      <section class="plans-section wrap" id="planes" data-view-panel="planes" hidden>
+        <div class="plans-hero"><div class="eyebrow"><span class="live-dot"></span> UN MODELO QUE SOSTIENE LA RED</div><h1>La ayuda es gratuita.<br /><em>Coordinarla mejor, también tiene valor.</em></h1><p>Ciudadanos nunca pagan por solicitar apoyo. Municipios, fundaciones y redes de brigadas pueden suscribirse para organizar equipos, coordinar respuestas y medir su impacto.</p><div class="plans-promise"><span>✓ Sin cobros a familias</span><span>↗ Ingresos recurrentes para sostener el servicio</span></div></div>
+        <div class="plans-heading"><div><div class="eyebrow eyebrow-muted">PARA MUNICIPIOS, FUNDACIONES Y ORGANIZACIONES</div><h2>Empieza pequeño. Escala con tu territorio.</h2></div><span class="price-note">Precios de referencia para el prototipo · USD/mes</span></div>
+        <div class="plans-grid">
+          <article class="plan-card"><div class="plan-kicker">PILOTO</div><h3>Comunidad</h3><p>Para validar el flujo con una brigada local.</p><div class="plan-price"><b>$0</b><span>/ mes</span></div><ul><li>1 territorio</li><li>Hasta 3 coordinadores</li><li>Registro y seguimiento básico</li></ul><button class="button button-outline plan-interest" data-plan="Comunidad">Explorar piloto <span>→</span></button></article>
+          <article class="plan-card plan-featured"><div class="plan-badge">MÁS ELEGIDO</div><div class="plan-kicker">OPERACIÓN LOCAL</div><h3>Brigada</h3><p>Para equipos que coordinan atención cada mes.</p><div class="plan-price"><b>$29</b><span>/ mes</span></div><ul><li>Hasta 3 brigadas y 10 coordinadores</li><li>Agenda y gestión de proveedores</li><li>Panel de estados y reportes mensuales</li></ul><button class="button button-bright plan-interest" data-plan="Brigada">Me interesa <span>→</span></button></article>
+          <article class="plan-card"><div class="plan-kicker">RED TERRITORIAL</div><h3>Territorio</h3><p>Para municipios y organizaciones multisectoriales.</p><div class="plan-price"><b>$79</b><span>/ mes</span></div><ul><li>Hasta 5 zonas y 30 coordinadores</li><li>Indicadores, exportación y prioridades</li><li>Varios equipos y proveedores</li></ul><button class="button button-outline plan-interest" data-plan="Territorio">Me interesa <span>→</span></button></article>
+        </div>
+        <section class="subscription-steps" aria-labelledby="subscriptionTitle"><div><div class="eyebrow eyebrow-muted">¿CÓMO SE CONTRATA?</div><h2 id="subscriptionTitle">Una organización se suscribe en cuatro pasos.</h2><p>La suscripción es para quien coordina las brigadas; solicitar ayuda seguirá siendo gratuito para la comunidad.</p></div><ol><li><b>1</b><span><strong>Crear espacio institucional</strong><small>Municipio, fundación o red registra su organización y responsables.</small></span></li><li><b>2</b><span><strong>Elegir plan y ciclo</strong><small>Selecciona mensual o anual, número de equipos y territorio.</small></span></li><li><b>3</b><span><strong>Completar el pago seguro</strong><small>Una pasarela externa procesa el cobro recurrente; CercaActiva no guarda tarjetas.</small></span></li><li><b>4</b><span><strong>Activar y administrar</strong><small>La confirmación habilita funciones del plan; desde el panel se revisa factura o cancelación.</small></span></li></ol><p class="subscription-demo-note">En este prototipo todavía no se crea una cuenta institucional ni se procesa un pago. “Me interesa” solo guarda la selección localmente para la demostración.</p></section>
+        <div class="plans-footnote"><span>↗</span><p><b>La suscripción paga herramientas de coordinación, no prioridad en la ayuda.</b> Los precios son hipótesis para presentar el modelo; se ajustarían tras un piloto con una organización real. Esta demo no procesa pagos ni activa suscripciones.</p></div>
+      </section>
+
+      <section class="help-section wrap" id="ayuda" data-view-panel="ayuda" hidden><div><div class="eyebrow eyebrow-muted">¿NECESITAS AYUDA?</div><h2>Estamos para orientarte.</h2><p>Elige la brigada según el tipo de apoyo. Si hay peligro inmediato o alguien requiere respuesta urgente, llama al <a href="tel:911">9-1-1</a>; CercaActiva no despacha emergencias.</p></div><div class="help-items"><details><summary>¿Enviar una solicitud garantiza atención?</summary><p>No. La solicitud queda registrada para revisión. Solo hay cita confirmada cuando un proveedor acepta y registra fecha y lugar.</p></details><details><summary>¿Cómo consulto el avance?</summary><p>Guarda el código que aparece al enviar tu solicitud y escríbelo en “Mis solicitudes”. En esta demo el código solo existe en el mismo navegador.</p></details><details><summary>¿Qué hago si no encuentro mi subtema?</summary><p>Selecciona el tema más cercano y explica brevemente la necesidad. No escribas diagnósticos ni datos sensibles.</p></details></div></section>
+
+      <section class="coordinator-section wrap" id="coordinatorSection" data-view-panel="coordinar" hidden>
+        <div class="tracking-heading"><div><div class="eyebrow eyebrow-muted">PANEL DE DEMOSTRACIÓN</div><h2>Coordina una respuesta.</h2><p>En una versión real, solo un proveedor autorizado confirmaría una visita.</p></div><button class="button button-outline" id="closeCoordinator">Cerrar panel</button></div>
+        <div class="coordinator-card card"><div class="coordinator-notice">Modo demostración: los datos que registres quedan en este navegador y no notifican a instituciones ni familias.</div><div id="pendingRequests" class="pending-list"></div><form id="scheduleForm" class="schedule-form" hidden><h3>Registrar confirmación del proveedor</h3><p>Al guardar, la solicitud pasará a “cita confirmada” en esta demo.</p><input type="hidden" id="scheduleTicket"/><div class="schedule-fields"><label>Proveedor que acepta<input id="providerName" class="field-input" required placeholder="Ej. Centro de salud (demo)"/></label><label>Fecha y hora<input id="visitDate" class="field-input" required type="datetime-local"/></label><label>Lugar de atención<input id="visitPlace" class="field-input" required placeholder="Ej. Casa comunal del sector"/></label></div><button class="button button-lime">Guardar confirmación de demo</button></form></div>
+      </section>
+
+    </main>
+    <footer class="footer wrap"><a class="brand footer-brand" href="#inicio"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M16 27s-9-5.8-9-13a5.4 5.4 0 0 1 9-4 5.4 5.4 0 0 1 9 4c0 7.2-9 13-9 13Z"/><path d="M16 11v9M11.5 15.5h9"/></svg></span><span>Cerca<span class="brand-light">Activa</span></span></a><span>Tu comunidad organiza la respuesta.</span><span>Prototipo comunitario · Santo Domingo</span></footer>
+
+    <dialog id="requestDialog" class="request-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Cerrar">×</button></form>
+      <div class="dialog-content" id="requestFormView">
+        <div class="dialog-symbol">✳</div><div class="eyebrow eyebrow-muted">NUEVA SOLICITUD</div><h2>Elige tu brigada</h2><p class="dialog-intro">Selecciona la brigada y el tema concreto para dirigir tu solicitud.</p>
+        <form id="requestForm">
+          <fieldset><legend>1. Selecciona el tipo de brigada</legend><div class="brigade-options"><label class="brigade-option"><input type="radio" name="brigade" value="emergency" checked><span class="brigade-option-icon emergency-icon">!</span><span><b>Emergencia</b><small>Apoyo comunitario y prevención</small></span><i>✓</i></label><label class="brigade-option"><input type="radio" name="brigade" value="social-health"><span class="brigade-option-icon health-icon">✚</span><span><b>Social y de salud</b><small>Atención y acompañamiento social</small></span><i>✓</i></label><label class="brigade-option"><input type="radio" name="brigade" value="neighborhood-security"><span class="brigade-option-icon safety-icon">⌂</span><span><b>Seguridad ciudadana barrial</b><small>Prevención y organización vecinal</small></span><i>✓</i></label></div></fieldset>
+          <label class="field-label" for="requestSubtopic">2. Elige un tema concreto</label><select id="requestSubtopic" class="field-select" required></select>
+          <label class="field-label" for="locationMap">3. Marca en el mapa dónde necesitas el apoyo</label><p class="map-help">Toca el punto aproximado. No usamos sectores predeterminados.</p><div class="location-map-wrap"><div id="locationMap" class="location-map" role="application" aria-label="Mapa interactivo. Selecciona el lugar de tu solicitud"></div><button type="button" id="locateMe" class="locate-button" aria-pressed="false">⌖ Mi ubicación</button></div><div class="location-coordinates" id="locationCoordinates" aria-live="polite">Aún no has marcado una ubicación.</div><input type="hidden" id="requestLat"/><input type="hidden" id="requestLng"/>
+          <label class="field-label" for="requestPlace">Referencia cercana <span>(opcional)</span></label><input id="requestPlace" class="field-input" maxlength="80" placeholder="Ej. junto a la cancha o casa comunal" />
+          <label class="field-label" for="requestDescription">Cuéntanos brevemente qué necesitas <span>(opcional)</span></label><textarea id="requestDescription" class="field-input field-textarea" maxlength="240" placeholder="No incluyas diagnósticos ni datos sensibles"></textarea>
+          <label class="field-label" for="requestName">¿Cómo te llamamos? <span>(opcional)</span></label><input id="requestName" class="field-input" maxlength="40" placeholder="Tu nombre o iniciales" />
+          <p id="emergencyNotice" class="emergency-notice" hidden>Si existe peligro inmediato o alguien necesita respuesta urgente, llama al <a href="tel:911">9-1-1</a>. Esta solicitud no reemplaza al ECU 911.</p>
+          <button type="submit" class="button button-lime button-wide dialog-submit">Enviar solicitud <span>→</span></button>
+          <p class="privacy-note dialog-privacy">🔒 Tu información se usa solo para coordinar esta solicitud.</p>
+        </form>
+      </div>
+      <div class="success-view" id="successView" hidden><div class="success-confetti">✓</div><div class="eyebrow eyebrow-muted">SOLICITUD REGISTRADA</div><h2 id="successTitle">Recibimos tu solicitud.</h2><p id="successMessage">Esto todavía no es una cita. Consulta el estado con tu código.</p><div class="success-ticket"><span>Tu código de seguimiento</span><b id="ticketCode">SC-0000</b><small>Guárdalo para consultar el avance</small></div><button class="button button-dark button-wide" id="doneButton">Ver seguimiento</button></div>
+    </dialog>
+    <dialog id="authDialog" class="request-dialog auth-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Cerrar">×</button></form>
+      <div class="dialog-content">
+        <div class="eyebrow eyebrow-muted">ACCESO A CERCAACTIVA</div><h2 id="authDialogTitle">Ingresa a tu cuenta</h2><p class="auth-dialog-copy">Tu cuenta protege tus solicitudes y su ubicación.</p>
+        <div class="auth-tabs"><button type="button" class="is-active" data-auth-mode="login">Iniciar sesión</button><button type="button" data-auth-mode="register">Crear cuenta</button></div>
+        <form id="signInForm" class="auth-form"><label>Correo electrónico<input class="field-input" type="email" name="email" required autocomplete="email" /></label><label>Contraseña<input class="field-input" type="password" name="password" required autocomplete="current-password" /></label><button class="button button-dark button-wide">Iniciar sesión</button></form>
+        <form id="registerForm" class="auth-form" hidden><label>Nombre<input class="field-input" type="text" name="displayName" required maxlength="120" autocomplete="name" /></label><label>Correo electrónico<input class="field-input" type="email" name="email" required autocomplete="email" /></label><label>Contraseña<input class="field-input" type="password" name="password" required minlength="8" autocomplete="new-password" /></label><button class="button button-dark button-wide">Crear cuenta ciudadana</button><small>El registro público crea cuentas ciudadanas. El rol administrador se asigna por la institución.</small></form>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

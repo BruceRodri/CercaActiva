@@ -1,0 +1,14 @@
+node_modules/
+frontend/dist/
+backend/api/dist/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/api/.env
+backend/api/.env.*
+!backend/api/.env.example
+.supabase/
+backend/supabase/.temp/
