@@ -292,7 +292,9 @@ function setRole(role, navigate = true) {
   if (!stagingMode) { try { localStorage.setItem(roleKey, currentRole); } catch (_) {} }
   const isAdmin = currentRole === "admin";
   document.querySelector("#profileAvatar").textContent = isAdmin ? "A" : "C";
-  document.querySelector("#profileName").textContent = stagingMode && !currentProfile ? "Ingresar" : isAdmin ? "Administrador" : "Ciudadano";
+  document.querySelector("#profileName").textContent = stagingMode
+    ? (currentProfile?.display_name || currentProfile?.email || "Ingresar")
+    : isAdmin ? "Administrador" : "Ciudadano";
   document.querySelectorAll("[data-role]").forEach(element => { element.hidden = element.dataset.role !== currentRole; });
   document.querySelectorAll(".role-choice").forEach(button => button.classList.toggle("is-current", button.id === (isAdmin ? "adminRole" : "citizenRole")));
   document.querySelector("#roleMenuTitle").textContent = stagingMode ? "Cuenta institucional" : "Cambiar perfil de demostración";
@@ -364,7 +366,12 @@ document.querySelector("#registerForm").addEventListener("submit", async event =
     const result = await registerCitizen({ displayName: form.get("displayName"), email: form.get("email"), password: form.get("password") });
     element.reset();
     if (result.session) { authDialog.close(); await syncBackendSession(); showToast("Cuenta ciudadana creada."); }
-    else { setAuthMode("login"); showToast("Cuenta creada. Confirma tu correo para iniciar sesión."); }
+    else {
+      const email = form.get("email");
+      document.querySelector('#signInForm [name="email"]').value = email;
+      setAuthMode("login");
+      showToast(`Enviamos un mensaje de confirmación a ${email}. Revisa tu correo para activar la cuenta.`);
+    }
   } catch (error) {
     if (error.status === 429) showToast("Demasiados intentos o correos enviados. Espera unos minutos y vuelve a intentarlo; si ya te registraste, revisa tu correo.");
     else showToast(error.message || "No se pudo crear la cuenta.");
