@@ -48,7 +48,7 @@ npm run dev:api
 
 El frontend de Vite se sirve en `http://localhost:5173`; la API Fastify en `http://localhost:4000/health`.
 
-Para una base local aislada se puede usar Supabase CLI con Docker: ejecutar `supabase start` desde `backend/supabase`, aplicar las migraciones con `supabase migration up` y copiar la URL y la llave pública local a los `.env.local`.
+Para una base local aislada se puede usar Supabase CLI con Docker: ejecutar `supabase start` y `supabase migration up` desde `backend` (la carpeta que contiene `supabase/config.toml`) y copiar la URL y la llave pública local a los `.env.local`.
 
 ## Staging y despliegue
 
@@ -57,6 +57,8 @@ Para una base local aislada se puede usar Supabase CLI con Docker: ejecutar `sup
 3. Publicar el repositorio en GitHub y conectar el Blueprint `render.yaml` en Render. Render construye y sirve el frontend y API por separado.
 4. Configurar `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` y `FRONTEND_ORIGIN` en Render. La llave publishable puede estar en el frontend porque RLS protege las filas; la secret/service-role nunca debe salir al navegador.
 5. Usar el dominio del frontend exacto en CORS; verificar `/health`, registro, permisos, creación, historial y respuesta administrativa antes de invitar a más participantes.
+
+En local, la interfaz queda en `http://localhost:5173`, la API en `http://localhost:4000/health`, Supabase Studio en `http://127.0.0.1:55423` y Mailpit (correo de confirmación de pruebas) en `http://127.0.0.1:55424`. La primera cuenta se registra como ciudadana y el administrador de confianza se promueve manualmente desde Studio; los pasos y el SQL están en `backend/README.md`.
 
 Supabase ofrece ramas/proyectos aislados de preview para probar cambios de esquema. La rama de producción y la de staging deben tener credenciales independientes; no se debe copiar información real de salud o seguridad al entorno de prueba.
 
